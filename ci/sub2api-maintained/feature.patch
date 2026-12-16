@@ -83,10 +83,10 @@ index 0000000..9751ba9
 +	}
 +}
 diff --git a/backend/internal/server/routes/admin.go b/backend/internal/server/routes/admin.go
-index 51efcd3..a96c00b 100644
+index 058d52f..c8f1fba 100644
 --- a/backend/internal/server/routes/admin.go
 +++ b/backend/internal/server/routes/admin.go
-@@ -681,6 +681,8 @@ func registerSystemRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
+@@ -683,6 +683,8 @@ func registerSystemRoutes(admin *gin.RouterGroup, h *handler.Handlers) {
  		system.GET("/check-updates", h.Admin.System.CheckUpdates)
  		system.GET("/rollback-versions", h.Admin.System.GetRollbackVersions)
  		system.POST("/update", h.Admin.System.PerformUpdate)
@@ -96,10 +96,10 @@ index 51efcd3..a96c00b 100644
  		system.POST("/restart", h.Admin.System.RestartService)
  	}
 diff --git a/backend/internal/service/gateway_anthropic_passthrough.go b/backend/internal/service/gateway_anthropic_passthrough.go
-index 5bf8fbb..0fc749c 100644
+index d4884a3..59ec2d8 100644
 --- a/backend/internal/service/gateway_anthropic_passthrough.go
 +++ b/backend/internal/service/gateway_anthropic_passthrough.go
-@@ -568,7 +568,8 @@ func (s *GatewayService) handleStreamingResponseAnthropicAPIKeyPassthrough(
+@@ -575,7 +575,8 @@ func (s *GatewayService) handleStreamingResponseAnthropicAPIKeyPassthrough(
  			}
  
  			if !clientDisconnected {
@@ -109,7 +109,7 @@ index 5bf8fbb..0fc749c 100644
  				if _, err := io.WriteString(w, restored); err != nil {
  					clientDisconnected = true
  					logger.LegacyPrintf("service.gateway", "[Anthropic passthrough] Client disconnected during streaming, continue draining upstream for usage: account=%d", account.ID)
-@@ -851,6 +852,7 @@ func (s *GatewayService) handleNonStreamingResponseAnthropicAPIKeyPassthrough(
+@@ -862,6 +863,7 @@ func (s *GatewayService) handleNonStreamingResponseAnthropicAPIKeyPassthrough(
  	}
  	body = restoreCompositeClientModel(ctx, body)
  	body = reverseToolNamesIfPresent(c, body)
@@ -189,10 +189,10 @@ index 0000000..851286b
 +	}
 +}
 diff --git a/backend/internal/service/gateway_forward.go b/backend/internal/service/gateway_forward.go
-index 17ce62f..d6b47f8 100644
+index c1b5e2b..2198799 100644
 --- a/backend/internal/service/gateway_forward.go
 +++ b/backend/internal/service/gateway_forward.go
-@@ -168,6 +168,7 @@ func (s *GatewayService) Forward(ctx context.Context, c *gin.Context, account *A
+@@ -182,6 +182,7 @@ func (s *GatewayService) Forward(ctx context.Context, c *gin.Context, account *A
  				passthroughModel = mappedModel
  			}
  		}
@@ -200,7 +200,7 @@ index 17ce62f..d6b47f8 100644
  		return s.forwardAnthropicAPIKeyPassthroughWithInput(ctx, c, account, anthropicPassthroughForwardInput{
  			Body:          passthroughBody,
  			Parsed:        parsed,
-@@ -353,6 +354,13 @@ func (s *GatewayService) Forward(ctx context.Context, c *gin.Context, account *A
+@@ -367,6 +368,13 @@ func (s *GatewayService) Forward(ctx context.Context, c *gin.Context, account *A
  		logger.LegacyPrintf("service.gateway", "Model mapping applied: %s -> %s (account: %s, source=%s)", originalModel, mappedModel, account.Name, mappingSource)
  	}
  
@@ -506,10 +506,10 @@ index 0000000..259d64a
 +	require.Equal(t, int64(41253), gjson.GetBytes(cleaned, "usage.output_tokens").Int())
 +}
 diff --git a/backend/internal/service/gateway_upstream_response.go b/backend/internal/service/gateway_upstream_response.go
-index ae1d2f2..c91111e 100644
+index a798d80..c737adf 100644
 --- a/backend/internal/service/gateway_upstream_response.go
 +++ b/backend/internal/service/gateway_upstream_response.go
-@@ -1066,6 +1066,9 @@ func (s *GatewayService) handleStreamingResponse(ctx context.Context, resp *http
+@@ -1067,6 +1067,9 @@ func (s *GatewayService) handleStreamingResponse(ctx context.Context, resp *http
  			}
  		}
  
@@ -519,7 +519,7 @@ index ae1d2f2..c91111e 100644
  		usagePatch := s.extractSSEUsagePatch(event)
  		if anthropicStreamEventIsTerminal(eventName, dataLine) {
  			sawTerminalEvent = true
-@@ -1568,6 +1571,7 @@ func (s *GatewayService) handleNonStreamingResponse(ctx context.Context, resp *h
+@@ -1658,6 +1661,7 @@ func (s *GatewayService) handleNonStreamingResponse(ctx context.Context, resp *h
  	}
  
  	body = reverseToolNamesIfPresent(c, body)
@@ -528,19 +528,19 @@ index ae1d2f2..c91111e 100644
  	// 写入响应
  	c.Data(resp.StatusCode, contentType, body)
 diff --git a/backend/internal/service/gemini_messages_compat_service.go b/backend/internal/service/gemini_messages_compat_service.go
-index 74b537b..8b66eea 100644
+index cc82d0d..6e56327 100644
 --- a/backend/internal/service/gemini_messages_compat_service.go
 +++ b/backend/internal/service/gemini_messages_compat_service.go
-@@ -560,7 +560,7 @@ func (s *GeminiMessagesCompatService) Forward(ctx context.Context, c *gin.Contex
+@@ -564,7 +564,7 @@ func (s *GeminiMessagesCompatService) Forward(ctx context.Context, c *gin.Contex
  		return nil, s.writeClaudeError(c, http.StatusBadRequest, "invalid_request_error", ImageGenerationPermissionMessage())
  	}
  	geminiReq = ensureGeminiFunctionCallThoughtSignatures(geminiReq)
--	includeThoughts := req.Stream && claudeRequestEnablesThinking(body)
-+	includeThoughts := req.Stream && claudeRequestEnablesThinking(body) && !account.HideThinkingOutputEnabled()
+-	includeThoughts := (req.Stream || renderWithAntigravity) && claudeRequestEnablesThinking(body)
++	includeThoughts := (req.Stream || renderWithAntigravity) && claudeRequestEnablesThinking(body) && !account.HideThinkingOutputEnabled()
  	geminiReq = applyGeminiCompatThinkingConfig(geminiReq, body, mappedModel, includeThoughts)
  	originalClaudeBody := body
  
-@@ -1123,6 +1123,7 @@ func (s *GeminiMessagesCompatService) ForwardNative(ctx context.Context, c *gin.
+@@ -1132,6 +1132,7 @@ func (s *GeminiMessagesCompatService) ForwardNative(ctx context.Context, c *gin.
  	// Some Gemini upstreams validate tool call parts strictly; ensure any `functionCall` part includes a
  	// `thoughtSignature` to avoid frequent INVALID_ARGUMENT 400s.
  	body = ensureGeminiFunctionCallThoughtSignatures(body)
@@ -549,10 +549,10 @@ index 74b537b..8b66eea 100644
  	mappedModel := originalModel
  	if account.Type == AccountTypeAPIKey || account.Type == AccountTypeServiceAccount {
 diff --git a/backend/internal/service/openai_gateway_forward.go b/backend/internal/service/openai_gateway_forward.go
-index d1dd2c2..64b0272 100644
+index 518091a..81f60c7 100644
 --- a/backend/internal/service/openai_gateway_forward.go
 +++ b/backend/internal/service/openai_gateway_forward.go
-@@ -30,6 +30,7 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
+@@ -51,6 +51,7 @@ func (s *OpenAIGatewayService) Forward(ctx context.Context, c *gin.Context, acco
  		return nil, filterErr
  	}
  	body = filteredBody
@@ -628,10 +628,10 @@ index 0000000..c5824a3
 +	require.ErrorIs(t, svc.RollbackToVersion(context.Background(), "0.2.21"), ErrManagedImageUpgrade)
 +}
 diff --git a/frontend/src/components/account/EditAccountModal.vue b/frontend/src/components/account/EditAccountModal.vue
-index dc992ab..0193e65 100644
+index c7709c3..f9a5547 100644
 --- a/frontend/src/components/account/EditAccountModal.vue
 +++ b/frontend/src/components/account/EditAccountModal.vue
-@@ -2375,6 +2375,19 @@
+@@ -2403,6 +2403,19 @@
          </template>
        </section>
  
@@ -651,7 +651,7 @@ index dc992ab..0193e65 100644
        <!-- Anthropic API Key 自动透传开关 -->
        <div
          v-if="account?.platform === 'anthropic' && account?.type === 'apikey'"
-@@ -4196,6 +4209,7 @@ const codexFingerprintMode = ref<CodexFingerprintMode>('off')
+@@ -4350,6 +4363,7 @@ const codexFingerprintMode = ref<CodexFingerprintMode>('off')
  type CodexImageToolMode = 'inherit' | 'enabled' | 'disabled' | 'block'
  const codexImageToolMode = ref<CodexImageToolMode>('inherit')
  type AnthropicAPIKeyAuthScheme = 'x_api_key' | 'authorization_bearer'
@@ -659,15 +659,15 @@ index dc992ab..0193e65 100644
  const anthropicPassthroughEnabled = ref(false)
  const anthropicAPIKeyAuthScheme = ref<AnthropicAPIKeyAuthScheme>('x_api_key')
  const webSearchEmulationMode = ref('default')
-@@ -4692,6 +4706,7 @@ const syncFormFromAccount = (newAccount: Account | null) => {
-   codexCLIOnlyAppServerEnabled.value = false
+@@ -4872,6 +4886,7 @@ const syncFormFromAccount = (newAccount: Account | null) => {
+   codexRequestCompressionEnabled.value = false
    codexFingerprintMode.value = 'off'
    codexImageToolMode.value = 'inherit'
 +  hideThinkingOutputEnabled.value = extra?.hide_thinking_output === true
    anthropicPassthroughEnabled.value = false
    anthropicAPIKeyAuthScheme.value = 'x_api_key'
    webSearchEmulationMode.value = 'default'
-@@ -6431,6 +6446,12 @@ const handleSubmit = async () => {
+@@ -6710,6 +6725,12 @@ const handleSubmit = async () => {
        updatePayload.extra = newExtra
      }
  
@@ -677,9 +677,9 @@ index dc992ab..0193e65 100644
 +    else delete thinkingExtra.hide_thinking_output
 +    updatePayload.extra = thinkingExtra
 +
-     const canContinue = await ensureAntigravityMixedChannelConfirmed(async () => {
-       await submitUpdateAccount(accountID, updatePayload)
-     })
+     if (
+       updatePayload.extra &&
+       typeof updatePayload.extra === 'object' &&
 diff --git a/frontend/src/components/common/ManagedUpgradePanel.vue b/frontend/src/components/common/ManagedUpgradePanel.vue
 new file mode 100644
 index 0000000..791a666
