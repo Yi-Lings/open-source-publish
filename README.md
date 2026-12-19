@@ -2,6 +2,10 @@
 
 将 Claude Code Skill / 脚本 / 小型项目一键发布到 GitHub 的标准化流程工具。自动判断类型并适配清洗规则与 README 模板。
 
+**安装入口**　从默认分支获取 [SKILL.md](SKILL.md)。Releases 中以 `sub2api-patched` 开头的附件属于另一条构建流程，安装本 Skill 无需下载。发布前请人工确认文件清单、敏感信息、许可选择和目标仓库可见性。
+
+[浏览器自动化 Skill](https://github.com/Yi-Lings/browser-auto-skill) · [全部工具](https://github.com/Yi-Lings/Yi-Lings)
+
 ## 功能
 
 - **类型自判**：根据路径和文件特征自动判断 Skill / 脚本 / 小型项目
@@ -64,19 +68,17 @@ cp -r open-source-publish ~/.claude/skills/open-source-publish/
 ### 迭代同步（更新后重新同步）
 
 ```bash
-gh repo clone Yi-Lings/open-source-publish "/c/Users/Admin/Desktop/open-source-publish-update"
-# 更新文件
-
-cd "/c/Users/Admin/Desktop/open-source-publish-update"
-git config user.email "u@users.noreply.github.com"
-git config user.name "Yi-Lings"
-git add -A && git commit -m "sync: <变更摘要>"
+# 在待同步项目的本地仓库中，先核对目标与变更
+git remote -v
+git status --short
+git diff
+# 仅暂存本次确认的文件，按实际项目调整
+git add -- README.md SKILL.md
+git diff --cached
+# 确认暂存内容和当前分支后再执行
+git commit -m "docs: refresh skill instructions"
 git push
-
-rm -rf "/c/Users/Admin/Desktop/open-source-publish-update"
-
-# 自动打开 GitHub 页面供检查
-start https://github.com/Yi-Lings/open-source-publish
+gh repo view --web
 ```
 
 ## License
