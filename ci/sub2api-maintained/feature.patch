@@ -651,22 +651,22 @@ index c7709c3..f9a5547 100644
        <!-- Anthropic API Key 自动透传开关 -->
        <div
          v-if="account?.platform === 'anthropic' && account?.type === 'apikey'"
-@@ -4350,6 +4363,7 @@ const codexFingerprintMode = ref<CodexFingerprintMode>('off')
- type CodexImageToolMode = 'inherit' | 'enabled' | 'disabled' | 'block'
- const codexImageToolMode = ref<CodexImageToolMode>('inherit')
+@@ -4414,6 +4427,7 @@
  type AnthropicAPIKeyAuthScheme = 'x_api_key' | 'authorization_bearer'
-+const hideThinkingOutputEnabled = ref(false)
  const anthropicPassthroughEnabled = ref(false)
  const anthropicAPIKeyAuthScheme = ref<AnthropicAPIKeyAuthScheme>('x_api_key')
++const hideThinkingOutputEnabled = ref(false)
  const webSearchEmulationMode = ref('default')
-@@ -4872,6 +4886,7 @@ const syncFormFromAccount = (newAccount: Account | null) => {
-   codexRequestCompressionEnabled.value = false
-   codexFingerprintMode.value = 'off'
-   codexImageToolMode.value = 'inherit'
-+  hideThinkingOutputEnabled.value = extra?.hide_thinking_output === true
+ const webSearchGlobalEnabled = ref(false)
+ const {
+@@ -4987,6 +5001,7 @@
    anthropicPassthroughEnabled.value = false
    anthropicAPIKeyAuthScheme.value = 'x_api_key'
++  hideThinkingOutputEnabled.value = extra?.hide_thinking_output === true
    webSearchEmulationMode.value = 'default'
+   if (newAccount.platform === 'openai' && (newAccount.type === 'oauth' || newAccount.type === 'setup-token' || newAccount.type === 'apikey')) {
+     openaiPassthroughEnabled.value = extra?.openai_passthrough === true || extra?.openai_oauth_passthrough === true
+     openaiPassthroughModelFilterEnabled.value = extra?.openai_passthrough_model_filter === true
 @@ -6710,6 +6725,12 @@ const handleSubmit = async () => {
        updatePayload.extra = newExtra
      }
